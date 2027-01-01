@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOL STREAMS — Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #05070a;
+      --surface-panel: rgba(20, 22, 26, 0.94);
+      --surface-card: rgba(255, 255, 255, 0.04);
+      --surface-card-hover: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-accent: rgba(59, 130, 246, 0.5);
+      --accent-blue: #2563eb;
+      --accent-blue-light: #3b82f6;
+      --live-red: #ef4444;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 36%),
+        var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 7, 10, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-light));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
+      color: #fff;
+    }
+
+    .brand-text {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-text span {
+      color: var(--accent-blue-light);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 150ms ease;
+    }
+
+    .nav-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .nav-btn:hover {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--border-accent);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .iframe-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    }
+
+    .iframe-shell iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .shell-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.14), #000 72%);
+      color: var(--text-muted);
+    }
+
+    .shell-status svg {
+      width: 32px;
+      height: 32px;
+      color: var(--accent-blue-light);
+    }
+
+    .details-card {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .details-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .flags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flags img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+    }
+
+    .event-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .event-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge-live {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .badge-live .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--live-red);
+    }
+
+    .badge-upcoming {
+      background: rgba(37, 99, 235, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .sidebar {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .sidebar-head svg {
+      width: 15px;
+      height: 15px;
+      color: var(--accent-blue-light);
+    }
+
+    .server-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .server-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .server-btn:hover {
+      background: var(--surface-card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .server-btn.active {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: var(--accent-blue-light);
+      color: #fff;
+    }
+
+    .server-pill {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .server-btn.active .server-pill {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--accent-blue-light);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z" />
+          </svg>
+        </div>
+        <span class="brand-text">COOL <span>STREAMS</span></span>
+      </a>
+
+      <nav class="nav-actions">
+        <a href="cricket.html" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Cricket Events
+        </a>
+        <a href="index.html" class="nav-btn">Categories</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stage">
+      <div class="iframe-shell">
+        <div class="shell-status" id="shellStatus">
+          <div class="spinner"></div>
+          <p>Preparing Shaka stream...</p>
+        </div>
+        <iframe
+          id="shakaFrame"
+          title="Shaka Stream Player"
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          allowfullscreen
+          style="display: none;"
+        ></iframe>
+      </div>
+
+      <div class="details-card">
+        <div class="details-left">
+          <div class="flags" id="teamFlags"></div>
+          <div>
+            <h1 class="event-title" id="eventTitle">Loading event...</h1>
+            <p class="event-sub" id="eventSub"></p>
+          </div>
+        </div>
+        <span class="badge badge-upcoming" id="eventBadge">CRICKET</span>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="6" rx="2" />
+          <rect x="2" y="15" width="20" height="6" rx="2" />
+          <line x1="6" y1="6" x2="6.01" y2="6" />
+          <line x1="6" y1="18" x2="6.01" y2="18" />
+        </svg>
+        Stream Servers
+      </div>
+      <div class="server-list" id="serverList"></div>
+    </aside>
+  </main>
+
+  <script>
+    const CRICKET_API = 'https://raw.githubusercontent.com/chiso-dino/fury/refs/heads/main/cricket.json';
+    const SHAKA_PLAYER_URL = 'https://chiso-dino.github.io/STREAM/shaka.html';
+
+    const shakaFrame = document.getElementById('shakaFrame');
+    const shellStatus = document.getElementById('shellStatus');
+    const serverList = document.getElementById('serverList');
+    const eventTitle = document.getElementById('eventTitle');
+    const eventSub = document.getElementById('eventSub');
+    const eventBadge = document.getElementById('eventBadge');
+    const teamFlags = document.getElementById('teamFlags');
+
+    function encodeBase64Url(config) {
+      const json = JSON.stringify(config);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function parseClearKey(keyStr) {
+      if (!keyStr || typeof keyStr !== 'string' || !keyStr.includes(':')) return {};
+      const [kid, key] = keyStr.split(':');
+      if (!kid || !key) return {};
+      return { [kid.trim()]: key.trim() };
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function mountStream(item, stream) {
+      const q = encodeBase64Url({
+        url: stream.url,
+        keys: parseClearKey(stream.key),
+        title: item.title || 'COOL STREAMS',
+        server: stream.title || 'Server',
+        live: (item.status || '').toLowerCase() === 'live'
+      });
+
+      shakaFrame.src = `${SHAKA_PLAYER_URL}?q=${q}`;
+      shakaFrame.style.display = 'block';
+      shellStatus.style.display = 'none';
+    }
+
+    function renderDetails(item) {
+      const ev = item.event || {};
+      const isLive = (item.status || '').toLowerCase() === 'live';
+
+      document.title = `${item.title || 'Player'} — COOL STREAMS`;
+      eventTitle.textContent = item.title || 'Cricket Match';
+      eventSub.textContent = ev.startTimeIST || item.cat || 'Cricket';
+
+      teamFlags.innerHTML = `
+        ${ev.teamAFlag ? `<img src="${escapeHtml(ev.teamAFlag)}" alt="${escapeHtml(ev.teamA || '')}" />` : ''}
+        ${ev.teamBFlag ? `<img src="${escapeHtml(ev.teamBFlag)}" alt="${escapeHtml(ev.teamB || '')}" />` : ''}
+      `;
+
+      eventBadge.className = `badge ${isLive ? 'badge-live' : 'badge-upcoming'}`;
+      eventBadge.innerHTML = isLive ? '<span class="dot"></span>LIVE' : 'UPCOMING';
+    }
+
+    function renderServers(item) {
+      const streams = Array.isArray(item.dashStreams) ? item.dashStreams : [];
+      if (streams.length === 0) {
+        serverList.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">No streams available for this event.</p>`;
+        shellStatus.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <p>No stream servers configured yet.</p>
+        `;
+        return;
+      }
+
+      serverList.innerHTML = '';
+      streams.forEach((stream, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'server-btn' + (idx === 0 ? ' active' : '');
+        btn.innerHTML = `
+          <span>${escapeHtml(stream.title || `Server ${idx + 1}`)}</span>
+          <span class="server-pill">${escapeHtml(stream.type || 'STREAM')}</span>
+        `;
+        btn.addEventListener('click', () => {
+          serverList.querySelectorAll('.server-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          mountStream(item, stream);
+        });
+        serverList.appendChild(btn);
+      });
+
+      mountStream(item, streams[0]);
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const eventKey = params.get('event') || params.get('slug') || params.get('id');
+
+      try {
+        const res = await fetch(CRICKET_API, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const data = Array.isArray(json.data) ? json.data : [];
+
+        const item = eventKey
+          ? data.find((d) => String(d.slug) === eventKey || String(d.id) === eventKey)
+          : data.find((d) => Array.isArray(d.dashStreams) && d.dashStreams.length > 0) || data[0];
+
+        if (!item) throw new Error('Event not found.');
+
+        renderDetails(item);
+        renderServers(item);
+      } catch (err) {
+        eventTitle.textContent = 'Unable to Load Stream';
+        shellStatus.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+          <p>${escapeHtml(err.message)}</p>
+        `;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
