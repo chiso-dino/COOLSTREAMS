@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOL STREAMS — Cricket Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #05070a;
+      --surface-panel: rgba(20, 22, 26, 0.94);
+      --surface-card: rgba(255, 255, 255, 0.04);
+      --surface-card-hover: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-accent: rgba(59, 130, 246, 0.5);
+      --accent-blue: #2563eb;
+      --accent-blue-light: #3b82f6;
+      --live-red: #ef4444;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 36%),
+        var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 7, 10, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-light));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
+      color: #fff;
+    }
+
+    .brand-text {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-text span {
+      color: var(--accent-blue-light);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 150ms ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--border-accent);
+      color: #fff;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Player Card */
+    .player-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .player-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .player-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.14), #000 70%);
+      color: var(--text-muted);
+    }
+
+    .player-placeholder h3 {
+      color: var(--text-primary);
+      font-size: 16px;
+    }
+
+    /* Match Info Card */
+    .info-card {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .info-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .info-flags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-flags img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+    }
+
+    .match-heading {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .match-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge-live {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .badge-live .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--live-red);
+    }
+
+    .badge-upcoming {
+      background: rgba(37, 99, 235, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    /* Servers Panel */
+    .servers-card {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .servers-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .server-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .server-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .server-btn:hover {
+      background: var(--surface-card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .server-btn.active {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: var(--accent-blue-light);
+      color: #fff;
+    }
+
+    .server-type {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .server-btn.active .server-type {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-top-color: var(--accent-blue-light);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v14l11-7-11-7z" />
+          </svg>
+        </div>
+        <span class="brand-text">COOL <span>STREAMS</span></span>
+      </a>
+      <a href="index.html" class="back-btn">← All Matches</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="player-section">
+      <div class="player-frame-wrap" id="playerWrap">
+        <div class="player-placeholder" id="playerPlaceholder">
+          <div class="spinner"></div>
+          <p>Loading match stream...</p>
+        </div>
+        <iframe
+          id="shakaIframe"
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          allowfullscreen
+          style="display: none;"
+        ></iframe>
+      </div>
+
+      <div class="info-card" id="infoCard">
+        <div class="info-left">
+          <div class="info-flags" id="infoFlags"></div>
+          <div>
+            <h1 class="match-heading" id="matchHeading">Loading...</h1>
+            <p class="match-meta" id="matchMeta"></p>
+          </div>
+        </div>
+        <span class="badge badge-upcoming" id="matchBadge">CRICKET</span>
+      </div>
+    </section>
+
+    <aside class="servers-card">
+      <div class="servers-title">Available Servers</div>
+      <div class="server-list" id="serverList">
+        <p style="font-size: 13px; color: var(--text-muted);">Loading servers...</p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const DB_URL = 'https://raw.githubusercontent.com/chiso-dino/fury/refs/heads/main/cricket.json';
+    const PLAYER_BASE = 'https://chiso-dino.github.io/STREAM/shaka.html';
+
+    const iframe = document.getElementById('shakaIframe');
+    const placeholder = document.getElementById('playerPlaceholder');
+    const serverList = document.getElementById('serverList');
+    const matchHeading = document.getElementById('matchHeading');
+    const matchMeta = document.getElementById('matchMeta');
+    const matchBadge = document.getElementById('matchBadge');
+    const infoFlags = document.getElementById('infoFlags');
+
+    /* Matches shaka.html's window.encodeStreamParam format */
+    function encodeStreamParam(config) {
+      const json = JSON.stringify(config);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    /* Converts "kid:key" string from JSON into { [kid]: key } */
+    function parseClearKey(keyStr) {
+      if (!keyStr || typeof keyStr !== 'string' || !keyStr.includes(':')) return {};
+      const [kid, key] = keyStr.split(':');
+      if (!kid || !key) return {};
+      return { [kid.trim()]: key.trim() };
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function playStream(match, stream) {
+      const payload = {
+        url: stream.url,
+        keys: parseClearKey(stream.key),
+        title: match.title || 'COOL STREAMS',
+        server: stream.title || 'Default',
+        live: (match.status || '').toLowerCase() === 'live'
+      };
+
+      const encoded = encodeStreamParam(payload);
+      iframe.src = `${PLAYER_BASE}?q=${encoded}`;
+      iframe.style.display = 'block';
+      placeholder.style.display = 'none';
+    }
+
+    function renderServers(match) {
+      const streams = Array.isArray(match.dashStreams) ? match.dashStreams : [];
+
+      if (streams.length === 0) {
+        serverList.innerHTML = `<p style="font-size: 13px; color: var(--text-muted);">No streams are available for this match yet.</p>`;
+        placeholder.innerHTML = `
+          <h3>Streams Not Available Yet</h3>
+          <p>Check back closer to match time.</p>
+        `;
+        return;
+      }
+
+      serverList.innerHTML = '';
+      streams.forEach((stream, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'server-btn' + (index === 0 ? ' active' : '');
+        btn.innerHTML = `
+          <span>${escapeHtml(stream.title || `Server ${index + 1}`)}</span>
+          <span class="server-type">${escapeHtml(stream.type || 'STREAM')}</span>
+        `;
+        btn.addEventListener('click', () => {
+          serverList.querySelectorAll('.server-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          playStream(match, stream);
+        });
+        serverList.appendChild(btn);
+      });
+
+      playStream(match, streams[0]);
+    }
+
+    function renderMatchInfo(match) {
+      const ev = match.event || {};
+      const isLive = (match.status || '').toLowerCase() === 'live';
+
+      document.title = `${match.title} — COOL STREAMS`;
+      matchHeading.textContent = match.title || 'Cricket Match';
+      matchMeta.textContent = ev.startTimeIST ? `Start: ${ev.startTimeIST}` : (match.cat || 'Cricket');
+
+      infoFlags.innerHTML = `
+        ${ev.teamAFlag ? `<img src="${escapeHtml(ev.teamAFlag)}" alt="${escapeHtml(ev.teamA || '')}" />` : ''}
+        ${ev.teamBFlag ? `<img src="${escapeHtml(ev.teamBFlag)}" alt="${escapeHtml(ev.teamB || '')}" />` : ''}
+      `;
+
+      matchBadge.className = `badge ${isLive ? 'badge-live' : 'badge-upcoming'}`;
+      matchBadge.innerHTML = isLive ? '<span class="dot"></span>LIVE' : 'UPCOMING';
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const slugOrId = params.get('slug') || params.get('id');
+
+      try {
+        const res = await fetch(DB_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const matches = Array.isArray(json.data) ? json.data : [];
+
+        const match = slugOrId
+          ? matches.find((m) => String(m.slug) === slugOrId || String(m.id) === slugOrId)
+          : matches.find((m) => Array.isArray(m.dashStreams) && m.dashStreams.length > 0) || matches[0];
+
+        if (!match) {
+          throw new Error('Match not found.');
+        }
+
+        renderMatchInfo(match);
+        renderServers(match);
+      } catch (err) {
+        matchHeading.textContent = 'Unable to Load Match';
+        placeholder.innerHTML = `
+          <h3>Error</h3>
+          <p>${escapeHtml(err.message)}</p>
+        `;
+        serverList.innerHTML = `<p style="font-size: 13px; color: var(--text-muted);">No servers loaded.</p>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
